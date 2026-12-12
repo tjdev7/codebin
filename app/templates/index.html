@@ -1,0 +1,26 @@
+<form action="/api/paste" method="post" onsubmit="createPaste(event)">
+    <textarea name="content" rows="15" cols="80" placeholder="Paste your code here..."></textarea>
+    <br>
+    <select name="language">
+        <option value="python">Python</option>
+        <option value="javascript">JavaScript</option>
+        <option value="text">Plain Text</option>
+    </select>
+    <button type="submit">Create Paste</button>
+</form>
+<script>
+async function createPaste(e) {
+    e.preventDefault();
+    const form = e.target;
+    const res = await fetch('/api/paste', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            content: form.content.value,
+            language: form.language.value
+        })
+    });
+    const data = await res.json();
+    window.location.href = data.url;
+}
+</script>
