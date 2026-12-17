@@ -60,8 +60,7 @@ def consume_if_burn(db: Session, paste) -> None:
 # --- Routes ---
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
-
+    return templates.TemplateResponse(request, "index.html")
 
 @app.post("/api/paste")
 def create_paste(paste: PasteCreate, db: Session = Depends(db.get_db)):
@@ -87,10 +86,9 @@ def create_paste(paste: PasteCreate, db: Session = Depends(db.get_db)):
 def view_paste(request: Request, slug: str, db: Session = Depends(db.get_db)):
     paste = get_live_paste(db, slug)
     if not paste:
-        return HTMLResponse("Paste not found", status_code=404)
+        return HTMLResponse("Code snippet not found", status_code=404)
 
-    response = templates.TemplateResponse("view.html", {
-        "request": request,
+    response = templates.TemplateResponse(request, "view.html", {
         "paste": paste,
         "expires_at": paste.expires_at,
         "burn_after_read": paste.burn_after_read,
@@ -99,7 +97,6 @@ def view_paste(request: Request, slug: str, db: Session = Depends(db.get_db)):
     # Template already rendered at this point — safe to delete.
     consume_if_burn(db, paste)
     return response
-
 
 @app.get("/raw/{slug}", response_class=PlainTextResponse)
 def raw_paste(slug: str, db: Session = Depends(db.get_db)):
