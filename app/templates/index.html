@@ -2,7 +2,8 @@
 {% block title %}New Paste — Codebin{% endblock %}
 
 {% block content %}
-<div class="card" id="create-card">
+<div class="card" id="create-card" role="heading" aria-level="1">
+  <!-- <h1 class="visually-hidden">New code snippet</h1> -->
   <form id="paste-form">
     <div class="field">
       <label for="content">Your code</label>
@@ -32,7 +33,7 @@
           <option value="1w">1 week</option>
         </select>
       </div>
-      <button type="submit">Create paste</button>
+      <button type="submit">Create Code Snippet</button>
     </div>
     <label class="check-row">
       <input type="checkbox" id="burn_after_read" name="burn_after_read">
@@ -42,7 +43,7 @@
 </div>
 
 <div class="card" id="burn-confirm" style="display:none;">
-  <h2 style="margin-top:0;">🔥 Paste created</h2>
+  <h2 style="margin-top:0;">🔥 Code Snippet created</h2>
   <p>This paste is burn-after-read. Share this link with the recipient:</p>
   <div class="share-link">
     <input type="text" id="share-url" readonly>
@@ -92,7 +93,7 @@ document.getElementById('paste-form').addEventListener('submit', async (e) => {
   const data = await res.json();
 
   if (isBurn) {
-    // Do NOT navigate to /view/ — that would consume the paste.
+    // Do not navigate to /view/ — that would consume the snippet.
     document.getElementById('share-url').value = window.location.origin + data.url;
     document.getElementById('create-card').style.display = 'none';
     document.getElementById('burn-confirm').style.display = 'block';

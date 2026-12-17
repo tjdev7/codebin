@@ -1,17 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}codebin{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <meta name="theme-color" content="#4f46e5">
   {% block head %}{% endblock %}
 </head>
+
 <body>
-  <header class="site-header">
+  <header class="site-header" role="heading" aria-level="1">
     <div class="container">
-      <a href="/" class="logo">code<span>bin</span></a>
-      <a href="/" class="btn btn-ghost">New paste</a>
+      <a href="/" class="logo">
+        <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#4f46e5" />
+          <path d="M24 18 L10 32 L24 46" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M40 18 L54 32 L40 46" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        code<span>bin</span>
+      </a>
+      <a href="/" class="btn btn-ghost">New snippet</a>
     </div>
   </header>
 
@@ -26,4 +39,5 @@
   </footer>
   {% block scripts %}{% endblock %}
 </body>
+
 </html>
