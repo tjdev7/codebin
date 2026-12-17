@@ -6,7 +6,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="paste-header">
+<div class="paste-header" role="heading" aria-level="1">
+  <h1 class="paste-title">Code Snippet: <span>{{ paste.slug }}</span></h1>
   <span class="badge">{{ paste.language }}</span>
   {% if not burn_after_read %}
     <a href="/raw/{{ paste.slug }}" class="btn btn-ghost">Raw</a>
