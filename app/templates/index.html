@@ -1,26 +1,112 @@
-<form action="/api/paste" method="post" onsubmit="createPaste(event)">
-    <textarea name="content" rows="15" cols="80" placeholder="Paste your code here..."></textarea>
-    <br>
-    <select name="language">
-        <option value="python">Python</option>
-        <option value="javascript">JavaScript</option>
-        <option value="text">Plain Text</option>
-    </select>
-    <button type="submit">Create Paste</button>
-</form>
+{% extends "base.html" %}
+{% block title %}New Paste — Codebin{% endblock %}
+
+{% block content %}
+<div class="card" id="create-card">
+  <form id="paste-form">
+    <div class="field">
+      <label for="content">Your code</label>
+      <textarea id="content" name="content" placeholder="Paste your code here..." required autofocus></textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="language">Language</label>
+        <select id="language" name="language">
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="bash">Bash</option>
+          <option value="json">JSON</option>
+          <option value="sql">SQL</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="text">Plain text</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="expires_in">Expires</label>
+        <select id="expires_in" name="expires_in">
+          <option value="never">Never</option>
+          <option value="1h">1 hour</option>
+          <option value="1d">1 day</option>
+          <option value="1w">1 week</option>
+        </select>
+      </div>
+      <button type="submit">Create paste</button>
+    </div>
+    <label class="check-row">
+      <input type="checkbox" id="burn_after_read" name="burn_after_read">
+      Burn after read (delete after first view)
+    </label>
+  </form>
+</div>
+
+<div class="card" id="burn-confirm" style="display:none;">
+  <h2 style="margin-top:0;">🔥 Paste created</h2>
+  <p>This paste is burn-after-read. Share this link with the recipient:</p>
+  <div class="share-link">
+    <input type="text" id="share-url" readonly>
+    <button type="button" id="copy-link-btn">Copy</button>
+  </div>
+  <p class="notice notice-burn">
+    ⚠️ Do not open this link yourself. The paste is deleted the moment it's viewed — including by you.
+  </p>
+  <a href="/" class="btn btn-ghost">Create another</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
 <script>
-async function createPaste(e) {
+const textarea = document.getElementById('content');
+
+// Insert a real tab character instead of moving focus
+textarea.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && !e.shiftKey) {
     e.preventDefault();
-    const form = e.target;
-    const res = await fetch('/api/paste', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-            content: form.content.value,
-            language: form.language.value
-        })
-    });
-    const data = await res.json();
+    if (!document.execCommand('insertText', false, '\t')) {
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      textarea.value = textarea.value.slice(0, start) + '\t' + textarea.value.slice(end);
+      textarea.selectionStart = textarea.selectionEnd = start + 1;
+    }
+  }
+});
+
+document.getElementById('paste-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const isBurn = form.burn_after_read.checked;
+
+  const res = await fetch('/api/paste', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      content: form.content.value,
+      language: form.language.value,
+      expires_in: form.expires_in.value,
+      burn_after_read: isBurn
+    })
+  });
+  if (!res.ok) { alert('Something went wrong. Try again.'); return; }
+
+  const data = await res.json();
+
+  if (isBurn) {
+    // Do NOT navigate to /view/ — that would consume the paste.
+    document.getElementById('share-url').value = window.location.origin + data.url;
+    document.getElementById('create-card').style.display = 'none';
+    document.getElementById('burn-confirm').style.display = 'block';
+  } else {
     window.location.href = data.url;
-}
+  }
+});
+
+document.getElementById('copy-link-btn').addEventListener('click', async () => {
+  const input = document.getElementById('share-url');
+  await navigator.clipboard.writeText(input.value);
+  const btn = document.getElementById('copy-link-btn');
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy', 1500);
+});
 </script>
+{% endblock %}

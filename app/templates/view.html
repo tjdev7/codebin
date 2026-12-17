@@ -1,34 +1,55 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Paste {{ paste.slug }}</title>
-    <!-- Load a clean Prism theme -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <style>
-        body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; }
-        pre { border-radius: 8px; padding: 1.5rem !important; }
-    </style>
-</head>
-<body>
-    <h1>Paste: {{ paste.slug }}</h1>
-    <p>Language: <strong>{{ paste.language }}</strong></p>
+{% extends "base.html" %}
+{% block title %}{{ paste.slug }} — codebin{% endblock %}
 
-    <!-- The data attribute stores the language for later use -->
-    <pre><code class="language-{{ paste.language }}" id="code-block">{{ paste.content }}</code></pre>
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+{% endblock %}
 
-    <!-- Load Prism core and the language component -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+{% block content %}
+<div class="paste-header">
+  <span class="badge">{{ paste.language }}</span>
+  {% if not burn_after_read %}
+    <a href="/raw/{{ paste.slug }}" class="btn btn-ghost">Raw</a>
+  {% endif %}
+</div>
 
-    <script>
-        // Manually highlight the code block after the page loads
-        const codeEl = document.getElementById('code-block');
-        const language = "{{ paste.language }}";
-        codeEl.innerHTML = Prism.highlight(
-            codeEl.textContent,
-            Prism.languages[language] || Prism.languages.text,
-            language
-        );
-    </script>
-</body>
-</html>
+{% if burn_after_read %}
+<div class="notice notice-burn">
+  🔥 This paste is burn-after-read — it has been deleted and this page is your only copy.
+</div>
+{% elif expires_at %}
+<div class="notice">
+  ⏳ Expires: {{ expires_at.strftime('%Y-%m-%d %H:%M') }} UTC
+</div>
+{% endif %}
+
+<div class="code-wrap">
+  <button class="copy-btn" id="copy-btn">Copy</button>
+  <pre><code class="language-{{ paste.language }}" id="code-block">{{ paste.content }}</code></pre>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+<script>
+  const codeEl = document.getElementById('code-block');
+  const language = "{{ paste.language }}";
+  codeEl.innerHTML = Prism.highlight(
+    codeEl.textContent,
+    Prism.languages[language] || Prism.languages.text,
+    language
+  );
+
+  document.getElementById('copy-btn').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(codeEl.textContent);
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+</script>
+{% endblock %}
