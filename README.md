@@ -13,6 +13,7 @@ Create a snippet, get a short link, share it. Every snippet renders with syntax 
 - 📋 One-click copy button
 - 🌙 Dark code blocks on a clean, responsive layout
 - 🗄️ Zero-config SQLite storage — no external database to run
+- ⏳ Expiry (1 hour / 1 day / 1 week) and 🔥 burn-after-read
 
 ## Tech stack
 
@@ -45,7 +46,7 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000 — the database (`pastes.db`) is created automatically on first run.
+Open http://127.0.0.1:8000 — the database (`codestorage.db`) is created automatically on first run.
 
 ## API reference
 
@@ -103,7 +104,7 @@ codebin/
 - [x] Create, view, and raw endpoints
 - [x] Syntax highlighting
 - [x] Responsive styling and copy button
-- [ ] Paste expiry (1 hour / 1 day / 1 week) and burn-after-read
+- [x] Paste expiry (1 hour / 1 day / 1 week) and burn-after-read
 - [ ] Password-protected pastes
 - [ ] Custom slugs
 - [ ] File uploads
